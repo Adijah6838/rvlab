@@ -50,6 +50,18 @@ def memcpy_stream(d):
         i += ln
     return bytes(out)
 
+def sort_stream(d):
+    out = bytearray()
+    i = 0
+    while i + 4 <= len(d):
+        (ln,) = struct.unpack_from("<I", d, i)
+        i += 4
+        vals = list(struct.unpack_from(f"<{ln}I", d, i)) if ln else []
+        i += 4 * ln
+        vals.sort()
+        out += b"".join(struct.pack("<I", v) for v in vals)
+    return bytes(out)
+
 def words(vals): return b"".join(struct.pack("<I", v & 0xFFFFFFFF) for v in vals)
 def _rb(rng, n): return bytes(rng.randrange(256) for _ in range(n))
 
@@ -95,6 +107,16 @@ def gen_memcpy(rng):
         out.append(struct.pack("<I", len(b)) + b)
     return out
 
+def gen_sort(rng):
+    out = []
+    for vals in [[], [5], [3, 1, 2], [5, 4, 3, 2, 1], [1, 1, 1]]:
+        out.append(struct.pack("<I", len(vals)) + b"".join(struct.pack("<I", v) for v in vals))
+    for _ in range(20):
+        n = rng.randint(0, 20)
+        vals = [rng.getrandbits(32) for _ in range(n)]
+        out.append(struct.pack("<I", n) + b"".join(struct.pack("<I", v) for v in vals))
+    return out
+
 @dataclass
 class Task:
     golden: Callable
@@ -110,4 +132,5 @@ TASKS = {
     "gcd":      Task(gcd_stream, [words([12, 18, 0, 5])], gen_gcd, lambda n: 400 * (n // 8) + 300),
     "fib":      Task(fib_stream, [words([0, 1, 10, 20])], gen_fib, lambda n: 400 * (n // 4) + 300),
     "memcpy":   Task(memcpy_stream, [struct.pack("<I", 5) + b"hello"], gen_memcpy, lambda n: 100 * n + 300),
+    "sort":     Task(sort_stream, [struct.pack("<IIII", 3, 3, 1, 2)], gen_sort, lambda n: 200 * n + 300),
 }
