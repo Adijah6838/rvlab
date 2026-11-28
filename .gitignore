@@ -1,21 +1,5 @@
-# Rust
-target/
-# Python
 __pycache__/
 *.pyc
-.venv/
-venv/
-# Go
-emu_go/rvlab
-runner/runner
-# C++
-disasm/disasm
-*.o
-# Java
-*.class
-# Node
-node_modules/
-dist/
-# OS
-.DS_Store
-Thumbs.db
+target/
+*.exe
+*.bin
