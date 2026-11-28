@@ -1,0 +1,9 @@
+[project]
+name = "rvlab"
+version = "0.1.0"
+description = "RVLAB: Firmware Verification Lab"
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
