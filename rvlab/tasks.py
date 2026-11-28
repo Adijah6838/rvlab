@@ -24,6 +24,32 @@ def lineedit(d):
         elif len(buf) < 16: buf.append(b)
     return bytes(out)
 
+def gcd_stream(d):
+    out = bytearray()
+    for i in range(0, len(d) - len(d) % 8, 8):
+        a, b = struct.unpack_from("<II", d, i)
+        out += struct.pack("<I", math.gcd(a, b))
+    return bytes(out)
+
+def fib_stream(d):
+    out = bytearray()
+    for (n,) in struct.iter_unpack("<I", d):
+        a, b = 0, 1
+        for _ in range(n):
+            a, b = b, (a + b) & 0xFFFFFFFF
+        out += struct.pack("<I", a)
+    return bytes(out)
+
+def memcpy_stream(d):
+    out = bytearray()
+    i = 0
+    while i + 4 <= len(d):
+        (ln,) = struct.unpack_from("<I", d, i)
+        i += 4
+        out += d[i:i+ln]
+        i += ln
+    return bytes(out)
+
 def words(vals): return b"".join(struct.pack("<I", v & 0xFFFFFFFF) for v in vals)
 def _rb(rng, n): return bytes(rng.randrange(256) for _ in range(n))
 
@@ -44,6 +70,31 @@ def gen_lines(rng):
     edge = [b"\n", b"\x08\x08\n", b"a" * 20 + b"\n", b"a" * 16 + b"\x08\x08b\n", b"abc", b"ab\x08\x08\x08c\n", b"\n\n\n"]
     return edge + [bytes(rng.choice([97, 98, 99, 100, 8, 10, 10]) for _ in range(rng.randint(1, 80))) for _ in range(30)]
 
+def gen_gcd(rng):
+    pairs = [(12, 18), (0, 5), (0, 0), (100, 10), (17, 13)]
+    out = [words([a, b]) for a, b in pairs]
+    for _ in range(20):
+        a = rng.getrandbits(32)
+        b = rng.getrandbits(32)
+        out.append(words([a, b]))
+    return out
+
+def gen_fib(rng):
+    vals = [0, 1, 2, 3, 5, 10, 20, 30, 40, 47]
+    out = [words([v]) for v in vals]
+    for _ in range(20):
+        out.append(words([rng.randint(0, 47)]))
+    return out
+
+def gen_memcpy(rng):
+    out = []
+    for b in [b"", b"hello", b"a" * 100, bytes(range(256))]:
+        out.append(struct.pack("<I", len(b)) + b)
+    for _ in range(20):
+        b = bytes(rng.randrange(256) for _ in range(rng.randint(0, 64)))
+        out.append(struct.pack("<I", len(b)) + b)
+    return out
+
 @dataclass
 class Task:
     golden: Callable
@@ -56,4 +107,7 @@ TASKS = {
     "isqrt":    Task(isqrt_stream, [words([0, 1, 16, 17])], gen_words, lambda n: 400 * (n // 4) + 300),
     "utoa":     Task(utoa_stream, [words([0, 7, 123])], gen_words, lambda n: 700 * (n // 4) + 300),
     "lineedit": Task(lineedit, [b"hi\n", b"ab\x08c\n"], gen_lines, lambda n: 60 * n + 300),
+    "gcd":      Task(gcd_stream, [words([12, 18, 0, 5])], gen_gcd, lambda n: 400 * (n // 8) + 300),
+    "fib":      Task(fib_stream, [words([0, 1, 10, 20])], gen_fib, lambda n: 400 * (n // 4) + 300),
+    "memcpy":   Task(memcpy_stream, [struct.pack("<I", 5) + b"hello"], gen_memcpy, lambda n: 100 * n + 300),
 }
