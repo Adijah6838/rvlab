@@ -10,7 +10,7 @@ REG.update({f"x{i}": i for i in range(32)})
 
 R_OPS = {"add": (0, 0), "sub": (0, 0x20), "sll": (1, 0), "slt": (2, 0), "sltu": (3, 0), "xor": (4, 0),
          "srl": (5, 0), "sra": (5, 0x20), "or": (6, 0), "and": (7, 0),
-         "mul": (0, 1), "divu": (5, 1), "remu": (7, 1)}
+         "mul": (0, 1), "div": (5, 1), "rem": (7, 1), "divu": (5, 1), "remu": (7, 1)}
 I_OPS = {"addi": 0, "slti": 2, "sltiu": 3, "xori": 4, "ori": 6, "andi": 7}
 SH_OPS = {"slli": (1, 0), "srli": (5, 0), "srai": (5, 0x20)}
 LOADS, STORES = {"lw": 2, "lbu": 4}, {"sw": 2, "sb": 0}
