@@ -4,7 +4,7 @@ REF = pathlib.Path("reference/crc16.s")
 MUTANTS = [
     ("poly_typo", "li t6, 0x1021", "li t6, 0x1020"),
     ("init_zero", "li t1, 0xFFFF", "li t1, 0"),
-    ("no_mask", "and t1, t1, a1", "nop"),
+    ("wrong_mask", "and t1, t1, a1", "and t1, t1, t6"),
     ("wrong_bit_test", "and t3, t1, a2", "and t3, t1, a1"),
     ("seven_bits", "li t4, 8", "li t4, 7"),
     ("hi_byte_shift", "srli t2, t1, 8", "srli t2, t1, 7"),
