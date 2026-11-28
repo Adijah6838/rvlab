@@ -5,11 +5,12 @@ RISC-V emulator, assembler, grader, and reference tasks in Python + Rust + Go.
 Repo: https://github.com/Adijah6838/rvlab
 
 ## Status
-- Day 1 Core: DONE — crc16 scores 1.0
+- All 7 reference tasks: 1.0 (crc16, isqrt, utoa, lineedit, gcd, fib, memcpy)
+- Day 1 Core: DONE
 - Day 2 Go Emu: DONE — Rust == Go byte-for-byte
-- All 4 reference tasks: 1.0 (crc16, isqrt, utoa, lineedit)
 - Mutation gate: 11/11 killed
 - CI: pytest + grade + mutate + diff_emu
+- Runner, Disassembler, Profiler, Submissions + Leaderboard
 
 ## Quickstart (PowerShell)
 ```powershell
@@ -19,3 +20,4 @@ $env:PYTHONPATH = '.'
 python tools/mutate_asm.py
 python tools/diff_emu.py
 python tools/profile.py
+python tools/leaderboard.py
